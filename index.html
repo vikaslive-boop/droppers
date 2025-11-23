@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Engagement - Attendance Analysis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ------------------------------------------------------------------- */
+    /* Base Theme Definitions (Theming achieved through data-theme attribute) */
+    /* ------------------------------------------------------------------- */
+    :root {
+      /* Default Light Theme Variables */
+      --color-main-bg: #f8fafc; /* slate-50 */
+      --color-card-bg: #ffffff; /* white */
+      --color-text-primary: #1e293b; /* slate-800 */
+      --color-text-secondary: #475569; /* slate-600 */
+      --color-header-start: #1e293b; /* slate-800 */
+      --color-header-end: #334155; /* slate-700 */
+      --color-header-text: #f1f5f9; /* slate-100 */
+      --color-border: #e2e8f0; /* slate-200 */
+    }
+
+    /* Dark Mode Overrides */
+    body[data-theme="dark"] {
+      --color-main-bg: #1f2937; /* gray-800 */
+      --color-card-bg: #374151; /* gray-700 */
+      --color-text-primary: #f3f4f6; /* gray-50 */
+      --color-text-secondary: #d1d5db; /* gray-400 */
+      --color-header-start: #111827; /* gray-900 */
+      --color-header-end: #1f2937; /* gray-800 */
+      --color-header-text: #ffffff;
+      --color-border: #4b5563; /* gray-600 */
+    }
+
+    /* Night Mode Overrides */
+    body[data-theme="night"] {
+      --color-main-bg: #0f0a20; /* Deep Purple-Black */
+      --color-card-bg: #271f43; /* Darker Purple */
+      --color-text-primary: #e0d5ff; /* Light Lavender */
+      --color-text-secondary: #a78bfa; /* Violet-400 */
+      --color-header-start: #1f1030;
+      --color-header-end: #3c1361;
+      --color-header-text: #ffffff;
+      --color-border: #4c1d95; /* Violet-700 */
+    }
+
+    /* Ocean Mode Overrides */
+    body[data-theme="ocean"] {
+      --color-main-bg: #e0f7fa; /* Light Cyan */
+      --color-card-bg: #ffffff; /* White */
+      --color-text-primary: #0e7490; /* Cyan-700 */
+      --color-text-secondary: #164e63; /* Cyan-800 */
+      --color-header-start: #06b6d4; /* Cyan-500 */
+      --color-header-end: #0891b2; /* Cyan-600 */
+      --color-header-text: #083344; /* Cyan-900 */
+      --color-border: #4fd1c5; /* Teal-400 */
+    }
+
+    /* Apply variables to Tailwind classes */
+    .theme-bg-main { background-color: var(--color-main-bg); }
+    .theme-bg-card { background-color: var(--color-card-bg); }
+    .theme-text-primary { color: var(--color-text-primary); }
+    .theme-text-secondary { color: var(--color-text-secondary); }
+    .theme-border { border-color: var(--color-border); }
+    .theme-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+    .theme-header {
+        background-image: linear-gradient(to right, var(--color-header-start), var(--color-header-end));
+        color: var(--color-header-text) !important;
+    }
+    /* Specific overrides for nested elements that use fixed colors in the original structure */
+    body[data-theme="dark"] .text-slate-800, 
+    body[data-theme="night"] .text-slate-800,
+    body[data-theme="ocean"] .text-slate-800 {
+      color: var(--color-text-primary); /* Apply theme color to general slate-800 */
+    }
+    body[data-theme="dark"] .text-slate-500, 
+    body[data-theme="night"] .text-slate-500,
+    body[data-theme="ocean"] .text-slate-500 {
+      color: var(--color-text-secondary); /* Apply theme color to general slate-500 */
+    }
+    body[data-theme="dark"] .bg-slate-50, 
+    body[data-theme="night"] .bg-slate-50,
+    body[data-theme="ocean"] .bg-slate-50 {
+        background-color: var(--color-card-bg) !important; /* Fix for nested bg-slate-50 */
+    }
+    body[data-theme="dark"] .border-slate-200, 
+    body[data-theme="night"] .border-slate-200,
+    body[data-theme="ocean"] .border-slate-200 {
+        border-color: var(--color-border) !important;
+    }
+    body[data-theme="night"] .bg-white {
+        background-color: var(--color-card-bg) !important;
+    }
+
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="theme-bg-main">
+  <div class="min-h-screen p-6">
+    <div class="max-w-[1600px] mx-auto">
+      
+      <div class="theme-header rounded-2xl theme-shadow p-8 mb-6 animate-fade-in">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 class="text-4xl font-bold mb-2">Student Engagement </h1>
+            <p class="text-xl text-slate-300">ENT Day 5 & OBG Days 1-2 | Attendance Analysis</p>
+          </div>
+          <div class="flex flex-col items-end space-y-4">
+            <div class="flex items-center space-x-2 bg-white bg-opacity-10 py-2 px-4 rounded-lg">
+                <label for="theme-select" class="text-sm font-medium text-slate-300">Theme:</label>
+                <select id="theme-select" class="bg-transparent text-white border border-slate-400 rounded-md py-0.5 pl-2 pr-6 appearance-none cursor-pointer focus:ring-2 focus:ring-white">
+                    <option value="light" class="text-slate-800">Light (Default)</option>
+                    <option value="dark" class="text-slate-800">Dark Mode</option>
+                    <option value="night" class="text-slate-800">Night Mode</option>
+                    <option value="ocean" class="text-slate-800">Ocean Mode</option>
+                </select>
+            </div>
+            <div class="text-right">
+              <div class="text-sm text-slate-300 mb-1">Total Students Contacted</div>
+              <div class="text-5xl font-bold">535</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6 animate-fade-in" style="animation-delay: 0.1s">
+        <div class="theme-bg-card rounded-xl theme-shadow p-5 border-l-4 border-emerald-500 theme-border">
+          <div class="text-emerald-600 text-sm font-bold uppercase mb-1">Answered</div>
+          <div class="text-3xl font-bold theme-text-primary">228</div>
+          <div class="text-sm theme-text-secondary mt-1">42.6% response</div>
+        </div>
+        <div class="theme-bg-card rounded-xl theme-shadow p-5 border-l-4 border-red-500 theme-border">
+          <div class="text-red-600 text-sm font-bold uppercase mb-1">DNP</div>
+          <div class="text-3xl font-bold theme-text-primary">222</div>
+          <div class="text-sm theme-text-secondary mt-1">41.5% no pickup</div>
+        </div>
+        <div class="theme-bg-card rounded-xl theme-shadow p-5 border-l-4 border-amber-500 theme-border">
+          <div class="text-amber-600 text-sm font-bold uppercase mb-1">ENT Dropouts</div>
+          <div class="text-3xl font-bold theme-text-primary">88</div>
+          <div class="text-sm theme-text-secondary mt-1">44 contacted</div>
+        </div>
+        <div class="theme-bg-card rounded-xl theme-shadow p-5 border-l-4 border-blue-500 theme-border">
+          <div class="text-blue-600 text-sm font-bold uppercase mb-1">OBG Dropouts</div>
+          <div class="text-3xl font-bold theme-text-primary">607</div>
+          <div class="text-sm theme-text-secondary mt-1">184 contacted</div>
+        </div>
+        <div class="theme-bg-card rounded-xl theme-shadow p-5 border-l-4 border-purple-500 theme-border">
+          <div class="text-purple-600 text-sm font-bold uppercase mb-1">Total Dropouts</div>
+          <div class="text-3xl font-bold theme-text-primary">695</div>
+          <div class="text-sm theme-text-secondary mt-1">All instances</div>
+        </div>
+      </div>
+
+      <div class="theme-bg-card rounded-xl theme-shadow p-6 mb-6 theme-border animate-fade-in" style="animation-delay: 0.2s">
+        <h3 class="text-2xl font-bold theme-text-primary mb-6 flex items-center gap-2">
+          <svg class="w-7 h-7 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+          </svg>
+          Cross-Subject Dropout Comparison
+        </h3>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-5 border-2 border-amber-200">
+            <div class="text-center mb-4">
+              <h4 class="text-xl font-bold text-amber-800">ENT Day 5</h4>
+              <div class="text-sm text-amber-600 mt-1">Students Contacted: <span class="font-bold">44</span></div>
+            </div>
+            <div class="theme-bg-card rounded-lg p-4 mb-3">
+              <div class="text-center">
+                <div class="text-4xl font-bold text-amber-700">88</div>
+                <div class="text-sm theme-text-secondary font-semibold">Total Dropout Instances</div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-amber-100 rounded-lg p-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm font-semibold theme-text-secondary">Missed B & C</span>
+                  <span class="text-xl font-bold text-amber-700">59</span>
+                </div>
+                <div class="w-full bg-amber-200 rounded-full h-2 mt-2">
+                  <div class="bg-amber-600 h-2 rounded-full" style="width: 67%"></div>
+                </div>
+              </div>
+              <div class="bg-orange-100 rounded-lg p-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm font-semibold theme-text-secondary">Missed C Only</span>
+                  <span class="text-xl font-bold text-orange-700">29</span>
+                </div>
+                <div class="w-full bg-orange-200 rounded-full h-2 mt-2">
+                  <div class="bg-orange-600 h-2 rounded-full" style="width: 33%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-5 border-2 border-blue-200">
+            <div class="text-center mb-4">
+              <h4 class="text-xl font-bold text-blue-800">OBG Day 1</h4>
+              <div class="text-sm text-blue-600 mt-1">Students Contacted: <span class="font-bold">93</span></div>
+            </div>
+            <div class="theme-bg-card rounded-lg p-4 mb-3">
+              <div class="text-center">
+                <div class="text-4xl font-bold text-blue-700">423</div>
+                <div class="text-sm theme-text-secondary font-semibold">Total Dropout Instances</div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-blue-100 rounded-lg p-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm font-semibold theme-text-secondary">Missed B & C</span>
+                  <span class="text-xl font-bold text-blue-700">236</span>
+                </div>
+                <div class="w-full bg-blue-200 rounded-full h-2 mt-2">
+                  <div class="bg-blue-600 h-2 rounded-full" style="width: 56%"></div>
+                </div>
+              </div>
+              <div class="bg-cyan-100 rounded-lg p-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm font-semibold theme-text-secondary">Missed C Only</span>
+                  <span class="text-xl font-bold text-cyan-700">187</span>
+                </div>
+                <div class="w-full bg-cyan-200 rounded-full h-2 mt-2">
+                  <div class="bg-cyan-600 h-2 rounded-full" style="width: 44%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-5 border-2 border-indigo-200">
+            <div class="text-center mb-4">
+              <h4 class="text-xl font-bold text-indigo-800">OBG Day 2</h4>
+              <div class="text-sm text-indigo-600 mt-1">Students Contacted: <span class="font-bold">91</span></div>
+            </div>
+            <div class="theme-bg-card rounded-lg p-4 mb-3">
+              <div class="text-center">
+                <div class="text-4xl font-bold text-indigo-700">184</div>
+                <div class="text-sm theme-text-secondary font-semibold">Total Dropout Instances</div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-indigo-100 rounded-lg p-2.5">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-semibold theme-text-secondary">B, C & D</span>
+                  <span class="text-lg font-bold text-indigo-700">87</span>
+                </div>
+                <div class="w-full bg-indigo-200 rounded-full h-2 mt-1">
+                  <div class="bg-indigo-600 h-2 rounded-full" style="width: 47%"></div>
+                </div>
+              </div>
+              <div class="bg-purple-100 rounded-lg p-2.5">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-semibold theme-text-secondary">C & D</span>
+                  <span class="text-lg font-bold text-purple-700">48</span>
+                </div>
+                <div class="w-full bg-purple-200 rounded-full h-2 mt-1">
+                  <div class="bg-purple-600 h-2 rounded-full" style="width: 26%"></div>
+                </div>
+              </div>
+              <div class="bg-pink-100 rounded-lg p-2.5">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-semibold theme-text-secondary">D Only</span>
+                  <span class="text-lg font-bold text-pink-700">49</span>
+                </div>
+                <div class="w-full bg-pink-200 rounded-full h-2 mt-1">
+                  <div class="bg-pink-600 h-2 rounded-full" style="width: 27%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-bg-main rounded-xl p-6 theme-border">
+          <h4 class="text-lg font-bold theme-text-primary mb-4">Dropout Distribution </h4>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-semibold theme-text-secondary">ENT Day 5</span>
+                <span class="text-sm font-bold theme-text-primary">88 total</span>
+              </div>
+              <div class="flex w-full h-12 rounded-lg overflow-hidden border-2 border-slate-300">
+                <div class="bg-amber-500 flex items-center justify-center text-white font-bold text-sm" style="width: 67%">
+                  B&C: 59
+                </div>
+                <div class="bg-orange-500 flex items-center justify-center text-white font-bold text-sm" style="width: 33%">
+                  C: 29
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-semibold theme-text-secondary">OBG Day 1</span>
+                <span class="text-sm font-bold theme-text-primary">423 total</span>
+              </div>
+              <div class="flex w-full h-12 rounded-lg overflow-hidden border-2 border-slate-300">
+                <div class="bg-blue-500 flex items-center justify-center text-white font-bold text-sm" style="width: 56%">
+                  B & C: 236
+                </div>
+                <div class="bg-cyan-500 flex items-center justify-center text-white font-bold text-sm" style="width: 44%">
+                  C: 187
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-semibold theme-text-secondary">OBG Day 2</span>
+                <span class="text-sm font-bold theme-text-primary">184 total</span>
+              </div>
+              <div class="flex w-full h-12 rounded-lg overflow-hidden border-2 border-slate-300">
+                <div class="bg-indigo-500 flex items-center justify-center text-white font-bold text-sm" style="width: 47%">
+                  B, C & D: 87
+                </div>
+                <div class="bg-purple-500 flex items-center justify-center text-white font-bold text-sm" style="width: 26%">
+                  C & D: 48
+                </div>
+                <div class="bg-pink-500 flex items-center justify-center text-white font-bold text-sm" style="width: 27%">
+                  D: 49
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 animate-fade-in" style="animation-delay: 0.3s">
+        <div class="theme-bg-card rounded-xl theme-shadow p-6 theme-border">
+          <h3 class="text-xl font-bold theme-text-primary mb-6">Call Status</h3>
+          <div class="flex items-center justify-center mb-6">
+            <svg viewBox="0 0 200 200" class="w-64 h-64">
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#10b981" stroke-width="30"
+                stroke-dasharray="187.68 439.82" transform="rotate(-90 100 100)" />
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#ef4444" stroke-width="30"
+                stroke-dasharray="182.46 439.82" stroke-dashoffset="-187.68" transform="rotate(-90 100 100)" />
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#94a3b8" stroke-width="30"
+                stroke-dasharray="69.68 439.82" stroke-dashoffset="-370.14" transform="rotate(-90 100 100)" />
+              <text x="100" y="95" text-anchor="middle" class="text-sm font-semibold theme-text-secondary"></text>
+              <text x="100" y="115" text-anchor="middle" class="text-3xl font-bold theme-text-primary">535</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="text-center">
+              <div class="w-4 h-4 bg-emerald-500 rounded-full mx-auto mb-2"></div>
+              <div class="text-xs theme-text-secondary font-semibold">Answered</div>
+              <div class="text-lg font-bold theme-text-primary">228</div>
+              <div class="text-xs text-emerald-600 font-semibold">42.6%</div>
+            </div>
+            <div class="text-center">
+              <div class="w-4 h-4 bg-red-500 rounded-full mx-auto mb-2"></div>
+              <div class="text-xs theme-text-secondary font-semibold">DNP</div>
+              <div class="text-lg font-bold theme-text-primary">222</div>
+              <div class="text-xs text-red-600 font-semibold">41.5%</div>
+            </div>
+            <div class="text-center">
+              <div class="w-4 h-4 bg-slate-400 rounded-full mx-auto mb-2"></div>
+              <div class="text-xs theme-text-secondary font-semibold">Others</div>
+              <div class="text-lg font-bold theme-text-primary">85</div>
+              <div class="text-xs text-slate-600 font-semibold">15.9%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-bg-card rounded-xl theme-shadow p-6 theme-border">
+          <h3 class="text-xl font-bold theme-text-primary mb-6">Detailed Call Breakdown</h3>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Answered</span>
+                  <span class="text-sm font-bold theme-text-primary">228</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-emerald-500 h-2 rounded-full" style="width: 42.6%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">42.6%</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Did Not Pick</span>
+                  <span class="text-sm font-bold theme-text-primary">222</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-red-500 h-2 rounded-full" style="width: 41.5%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">41.5%</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Disconnected</span>
+                  <span class="text-sm font-bold theme-text-primary">25</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-orange-500 h-2 rounded-full" style="width: 4.7%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">4.7%</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Busy</span>
+                  <span class="text-sm font-bold theme-text-primary">20</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-amber-500 h-2 rounded-full" style="width: 3.7%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">3.7%</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Out of Service</span>
+                  <span class="text-sm font-bold theme-text-primary">16</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-slate-500 h-2 rounded-full" style="width: 3%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">3.0%</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-semibold theme-text-secondary">Others</span>
+                  <span class="text-sm font-bold theme-text-primary">24</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                  <div class="bg-slate-400 h-2 rounded-full" style="width: 4.5%"></div>
+                </div>
+              </div>
+              <div class="text-xs theme-text-secondary w-12 text-right">4.5%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-bg-card rounded-xl theme-shadow p-6 mb-6 theme-border animate-fade-in" style="animation-delay: 0.4s">
+        <h3 class="text-2xl font-bold theme-text-primary mb-6 flex items-center gap-2">
+          <svg class="w-7 h-7 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          Dropout Reasons by Category
+        </h3>
+        
+        <div class="flex flex-wrap gap-2 mb-6 border-b theme-border pb-2">
+          <button onclick="showTab('all')" id="tab-all" class="tab-btn px-6 py-2.5 rounded-t-lg font-semibold transition-all bg-slate-800 text-white">
+            All Categories
+          </button>
+          <button onclick="showTab('ent')" id="tab-ent" class="tab-btn px-6 py-2.5 rounded-t-lg font-semibold transition-all bg-slate-100 theme-text-secondary hover:bg-slate-200">
+            ENT Day 5
+          </button>
+          <button onclick="showTab('obg1')" id="tab-obg1" class="tab-btn px-6 py-2.5 rounded-t-lg font-semibold transition-all bg-slate-100 theme-text-secondary hover:bg-slate-200">
+            OBG Day 1
+          </button>
+          <button onclick="showTab('obg2')" id="tab-obg2" class="tab-btn px-6 py-2.5 rounded-t-lg font-semibold transition-all bg-slate-100 theme-text-secondary hover:bg-slate-200">
+            OBG Day 2
+          </button>
+        </div>
+
+        <div id="table-all" class="tab-content">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 px-4 py-3 text-left font-bold theme-text-secondary">Subject</th>
+                  <th class="border border-slate-300 px-4 py-3 text-left font-bold theme-text-secondary">Day</th>
+                  <th class="border border-slate-300 px-4 py-3 text-left font-bold theme-text-secondary">Part Missed</th>
+                  <th class="border border-slate-300 px-4 py-3 text-left font-bold theme-text-secondary">Category</th>
+                  <th class="border border-slate-300 px-4 py-3 text-center font-bold theme-text-secondary">Count</th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr class="hover:bg-amber-50">
+                <td rowspan="16" class="border border-slate-300 px-4 py-2 font-semibold text-amber-700 bg-amber-50">ENT</td>
+                <td rowspan="16" class="border border-slate-300 px-4 py-2 theme-text-secondary bg-amber-50">5</td>
+                <td rowspan="9" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-amber-100">B & C</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">7</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">6</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">6</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">3</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">2</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">2</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health/Fatigue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Internal Employee</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+              </tr>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Travelling</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td rowspan="7" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-orange-100">C</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">4</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Satellite Classes</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">3</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">1</td>
+              </tr>
+              <tr class="hover:bg-orange-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Job</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-orange-700">1</td>
+              </tr>
+
+              <tr class="hover:bg-blue-50">
+                <td rowspan="21" class="border border-slate-300 px-4 py-2 font-semibold text-blue-700 bg-blue-50">OBG</td>
+                <td rowspan="21" class="border border-slate-300 px-4 py-2 theme-text-secondary bg-blue-50">1</td>
+                <td rowspan="14" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-blue-100">B & C</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Exam Preparation - INICET</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">7</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">7</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">6</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">6</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Using Other Platform</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">5</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Subscription/Access</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">4</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Work</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">4</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Busy/Schedule Conflict</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">3</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">3</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">2</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Concentration Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-blue-700">2</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td rowspan="7" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-cyan-100">C</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">4</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">3</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">1</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-cyan-700">1</td>
+              </tr>
+
+              <tr class="hover:bg-indigo-50">
+                <td rowspan="17" class="border border-slate-300 px-4 py-2 font-semibold text-indigo-700 bg-indigo-50">OBG</td>
+                <td rowspan="17" class="border border-slate-300 px-4 py-2 theme-text-secondary bg-indigo-50">2</td>
+                <td rowspan="7" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-indigo-100">B, C & D</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">12</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">7</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">5</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">5</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">3</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Exam Preparation - INICET</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">2</td>
+              </tr>
+              <tr class="hover:bg-indigo-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-indigo-700">2</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td rowspan="5" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-purple-100">C & D</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-purple-700">9</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-purple-700">4</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-purple-700">3</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-purple-700">2</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-purple-700">2</td>
+              </tr>
+              <tr class="hover:bg-pink-50">
+                <td rowspan="5" class="border border-slate-300 px-4 py-2 theme-text-secondary font-semibold bg-pink-100">D</td>
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-pink-700">6</td>
+              </tr>
+              <tr class="hover:bg-pink-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-pink-700">5</td>
+              </tr>
+              <tr class="hover:bg-pink-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-pink-700">5</td>
+              </tr>
+              <tr class="hover:bg-pink-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-pink-700">3</td>
+              </tr>
+              <tr class="hover:bg-pink-50">
+                <td class="border border-slate-300 px-4 py-2 text-sm theme-text-secondary">Travelling</td>
+                <td class="border border-slate-300 px-4 py-2 text-center font-bold text-pink-700">3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        </div>
+
+        <div id="table-ent" class="tab-content hidden">
+          <div class="bg-amber-50 rounded-lg p-4 mb-4 border-2 border-amber-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xl font-bold text-amber-800">ENT Day 5 - Detailed Breakdown</h4>
+                <p class="text-sm text-amber-600 mt-1">Students Contacted: <span class="font-bold">44</span></p>
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-amber-700">88</div>
+                <div class="text-sm text-amber-600">Total Dropouts</div>
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-amber-100">
+                  <th class="border border-amber-300 px-4 py-3 text-left font-bold text-amber-800">Part Missed</th>
+                  <th class="border border-amber-300 px-4 py-3 text-left font-bold text-amber-800">Category</th>
+                  <th class="border border-amber-300 px-4 py-3 text-center font-bold text-amber-800">Count</th>
+                  <th class="border border-amber-300 px-4 py-3 text-center font-bold text-amber-800">% of Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hover:bg-amber-50">
+                  <td rowspan="9" class="border border-amber-300 px-4 py-2 text-amber-700 font-bold bg-amber-100">B & C<br><span class="text-sm font-normal theme-text-secondary">(59 total)</span></td>
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">7</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">8.0%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">6</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">6.8%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">6</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">6.8%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">3</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">3.4%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">2</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">2.3%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">2</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">2.3%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Health/Fatigue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Internal Employee</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-amber-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Travelling</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-amber-700">1</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td rowspan="7" class="border border-amber-300 px-4 py-2 text-orange-700 font-bold bg-orange-100">C Only<br><span class="text-sm font-normal theme-text-secondary">(29 total)</span></td>
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">4</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">4.5%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Satellite Classes</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">3</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">3.4%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">2.3%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">2.3%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">2</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">2.3%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">1</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-orange-50">
+                  <td class="border border-amber-300 px-4 py-2 text-sm theme-text-secondary">Job</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center font-bold text-orange-700">1</td>
+                  <td class="border border-amber-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="table-obg1" class="tab-content hidden">
+          <div class="bg-blue-50 rounded-lg p-4 mb-4 border-2 border-blue-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xl font-bold text-blue-800">OBG Day 1 - Detailed Breakdown</h4>
+                <p class="text-sm text-blue-600 mt-1">Students Contacted: <span class="font-bold">93</span></p>
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-blue-700">423</div>
+                <div class="text-sm text-blue-600">Total Dropouts</div>
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-blue-100">
+                  <th class="border border-blue-300 px-4 py-3 text-left font-bold text-blue-800">Part Missed</th>
+                  <th class="border border-blue-300 px-4 py-3 text-left font-bold text-blue-800">Category</th>
+                  <th class="border border-blue-300 px-4 py-3 text-center font-bold text-blue-800">Count</th>
+                  <th class="border border-blue-300 px-4 py-3 text-center font-bold text-blue-800">% of Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hover:bg-blue-50">
+                  <td rowspan="14" class="border border-blue-300 px-4 py-2 text-blue-700 font-bold bg-blue-100">B & C<br><span class="text-sm font-normal theme-text-secondary">(236 total)</span></td>
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Exam Preparation - INICET</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.9%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.9%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">8</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.9%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">7</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.7%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">7</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.7%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">6</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.4%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">6</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.4%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Using Other Platform</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">5</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">1.2%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Subscription/Access</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">4</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.9%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Personal Work</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">4</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.9%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Busy/Schedule Conflict</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">3</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.7%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">3</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.7%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">2</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.5%</td>
+                </tr>
+                <tr class="hover:bg-blue-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Concentration Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-blue-700">2</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.5%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td rowspan="7" class="border border-blue-300 px-4 py-2 text-cyan-700 font-bold bg-cyan-100">C Only<br><span class="text-sm font-normal theme-text-secondary">(187 total)</span></td>
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">4</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.9%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">3</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.7%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.5%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.5%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">2</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.5%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">1</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.2%</td>
+                </tr>
+                <tr class="hover:bg-cyan-50">
+                  <td class="border border-blue-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center font-bold text-cyan-700">1</td>
+                  <td class="border border-blue-300 px-4 py-2 text-center text-sm theme-text-secondary">0.2%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="table-obg2" class="tab-content hidden">
+          <div class="bg-indigo-50 rounded-lg p-4 mb-4 border-2 border-indigo-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xl font-bold text-indigo-800">OBG Day 2 - Detailed Breakdown</h4>
+                <p class="text-sm text-indigo-600 mt-1">Students Contacted: <span class="font-bold">91</span></p>
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-indigo-700">184</div>
+                <div class="text-sm text-indigo-600">Total Dropouts</div>
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-indigo-100">
+                  <th class="border border-indigo-300 px-4 py-3 text-left font-bold text-indigo-800">Part Missed</th>
+                  <th class="border border-indigo-300 px-4 py-3 text-left font-bold text-indigo-800">Category</th>
+                  <th class="border border-indigo-300 px-4 py-3 text-center font-bold text-indigo-800">Count</th>
+                  <th class="border border-indigo-300 px-4 py-3 text-center font-bold text-indigo-800">% of Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="hover:bg-indigo-50">
+                  <td rowspan="7" class="border border-indigo-300 px-4 py-2 text-indigo-700 font-bold bg-indigo-100">B, C & D<br><span class="text-sm font-normal theme-text-secondary">(87 total)</span></td>
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">12</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">6.5%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">7</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">3.8%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">5</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">2.7%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">5</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">2.7%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">3</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.6%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Exam Preparation - INICET</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">2</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-indigo-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-indigo-700">2</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-purple-50">
+                  <td rowspan="5" class="border border-indigo-300 px-4 py-2 text-purple-700 font-bold bg-purple-100">C & D<br><span class="text-sm font-normal theme-text-secondary">(48 total)</span></td>
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Personal reason</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-purple-700">9</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">4.9%</td>
+                </tr>
+                <tr class="hover:bg-purple-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Already Completed/Revision</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-purple-700">4</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">2.2%</td>
+                </tr>
+                <tr class="hover:bg-purple-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Completing Pending Subject</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-purple-700">3</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.6%</td>
+                </tr>
+                <tr class="hover:bg-purple-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Duty/Internship</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-purple-700">2</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-purple-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Family Function/Health Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-purple-700">2</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.1%</td>
+                </tr>
+                <tr class="hover:bg-pink-50">
+                  <td rowspan="5" class="border border-indigo-300 px-4 py-2 text-pink-700 font-bold bg-pink-100">D Only<br><span class="text-sm font-normal theme-text-secondary">(49 total)</span></td>
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Attended</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-pink-700">6</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">3.3%</td>
+                </tr>
+                <tr class="hover:bg-pink-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Personal Reason</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-pink-700">5</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">2.7%</td>
+                </tr>
+                <tr class="hover:bg-pink-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Network Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-pink-700">5</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">2.7%</td>
+                </tr>
+                <tr class="hover:bg-pink-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Health Issue</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-pink-700">3</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.6%</td>
+                </tr>
+                <tr class="hover:bg-pink-50">
+                  <td class="border border-indigo-300 px-4 py-2 text-sm theme-text-secondary">Travelling</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center font-bold text-pink-700">3</td>
+                  <td class="border border-indigo-300 px-4 py-2 text-center text-sm theme-text-secondary">1.6%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-header rounded-xl theme-shadow p-8 text-white animate-fade-in" style="animation-delay: 0.5s">
+        <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+          </svg>
+          Key Insights & Takeaways
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm border border-white border-opacity-20">
+            <div class="text-4xl font-bold text-emerald-400 mb-3">42.6%</div>
+            <div class="text-lg font-semibold mb-2">Response Rate</div>
+            <div class="text-sm text-slate-300">228 out of 535 students provided their dropout reasons</div>
+          </div>
+          <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm border border-white border-opacity-20">
+            <div class="text-4xl font-bold text-blue-400 mb-3">Top 3</div>
+            <div class="text-lg font-semibold mb-2">Primary Reasons</div>
+            <div class="text-sm text-slate-300">Personal commitments, work duties, and exam preparation</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center theme-text-secondary text-sm">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      localStorage.setItem('theme', themeName);
+      const themeSelect = document.getElementById('theme-select');
+      if (themeSelect) {
+          themeSelect.value = themeName;
+      }
+
+      // Special handling for the active tab button for theme consistency
+      const activeTabBtn = document.querySelector('.tab-btn.bg-slate-800');
+      if (activeTabBtn) {
+        // Force the active tab text to always be white for dark headers
+        activeTabBtn.style.color = themeName === 'light' ? '#fff' : 'var(--color-header-text)';
+      }
+    }
+
+    function showTab(tab) {
+      // Hide all tab contents
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+      });
+      
+      // Reset all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-800', 'text-white');
+        btn.classList.add('bg-slate-100', 'theme-text-secondary', 'hover:bg-slate-200');
+        // Reset inline style from previous theme changes
+        btn.style.color = ''; 
+      });
+      
+      // Show selected tab content
+      document.getElementById('table-' + tab).classList.remove('hidden');
+      
+      // Highlight selected tab button
+      const selectedBtn = document.getElementById('tab-' + tab);
+      if(selectedBtn) {
+        selectedBtn.classList.remove('bg-slate-100', 'theme-text-secondary', 'hover:bg-slate-200');
+        selectedBtn.classList.add('bg-slate-800', 'text-white');
+
+        // Apply theme-specific color override for the active tab text
+        const currentTheme = document.body.getAttribute('data-theme') || 'light';
+        selectedBtn.style.color = currentTheme === 'light' ? '#fff' : 'var(--color-header-text)';
+      }
+    }
+
+    // Initialize logic on load
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Load Theme Preference
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      // 2. Set Theme Change Listener
+      const themeSelect = document.getElementById('theme-select');
+      if (themeSelect) {
+          themeSelect.addEventListener('change', (event) => {
+              setTheme(event.target.value);
+              // Re-highlight the active tab button to pick up the new theme's color
+              const activeTab = document.querySelector('.tab-btn.bg-slate-800');
+              if (activeTab) {
+                  showTab(activeTab.id.replace('tab-', ''));
+              }
+          });
+      }
+
+      // 3. Initialize Tab State
+      showTab('all');
+    });
+  </script>
+</body>
+</html>
